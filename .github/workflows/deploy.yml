@@ -8,6 +8,11 @@ jobs:
       - name: Checkout the repo
         uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "adopt"
+          java-version: "17"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -20,14 +25,15 @@ jobs:
       - name: Echo Version
         run: echo "${{ steps.version-name.outputs.propVal }}"
 
-      - name: Publish Plugin
-        run: ./gradlew publish --no-daemon --stacktrace --no-build-cache
+      # Uploads a deployment to the Sonatype Central Portal. Release versions wait there until
+      # published manually at https://central.sonatype.com/publishing/deployments; -SNAPSHOT
+      # versions go straight to the snapshots repository.
+      # The secrets must hold a Central Portal user token (OSSRH tokens no longer work).
+      - name: Publish to Maven Central
+        run: ./gradlew publishToMavenCentral --no-daemon --stacktrace --no-build-cache
         env:
-          ORG_GRADLE_PROJECT_SONATYPE_NEXUS_USERNAME: ${{ secrets.SONATYPE_NEXUS_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.SONATYPE_NEXUS_USERNAME }}
-          ORG_GRADLE_PROJECT_SONATYPE_NEXUS_PASSWORD: ${{ secrets.SONATYPE_NEXUS_PASSWORD }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SONATYPE_NEXUS_PASSWORD }}
-          ORG_GRADLE_PROJECT_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
 
 #      - name: Publish Gradle Plugin

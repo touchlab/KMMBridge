@@ -8,14 +8,6 @@ jobs:
       - name: Checkout the repo
         uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: "adopt"
-          java-version: "17"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - uses: touchlab/read-property@0.1
         id: version-name
         with:
@@ -25,21 +17,10 @@ jobs:
       - name: Echo Version
         run: echo "${{ steps.version-name.outputs.propVal }}"
 
-      - name: Finish Maven Central Release
-        run: ./gradlew releaseRepository --no-daemon --stacktrace --no-build-cache
-        env:
-          ORG_GRADLE_PROJECT_SONATYPE_NEXUS_USERNAME: ${{ secrets.SONATYPE_NEXUS_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.SONATYPE_NEXUS_USERNAME }}
-          ORG_GRADLE_PROJECT_SONATYPE_NEXUS_PASSWORD: ${{ secrets.SONATYPE_NEXUS_PASSWORD }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.SONATYPE_NEXUS_PASSWORD }}
-          ORG_GRADLE_PROJECT_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-
+      # Run this after the deployment uploaded by the deploy workflow has been published in the
+      # Sonatype Central Portal (https://central.sonatype.com/publishing/deployments).
       - name: Create Release
-        if: ${{ contains(steps.version-match.outputs.group1, 'SNAPSHOT') == false }}
+        if: ${{ !contains(steps.version-name.outputs.propVal, 'SNAPSHOT') }}
         uses: touchlab/release-action@v1.10.0
         with:
           tag: ${{ steps.version-name.outputs.propVal }}
-
-env:
-  GRADLE_OPTS: -Dkotlin.incremental=false -Dorg.gradle.jvmargs="-Xmx3g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=512m"
