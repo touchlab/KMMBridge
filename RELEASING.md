@@ -36,6 +36,7 @@ Users create new projects from these repositories.
 | --- | --- |
 | [KMMBridgeSPMQuickStart](https://github.com/touchlab/KMMBridgeSPMQuickStart) | [SPM Quick Start](https://touchlab.co/kmmbridge/spmquickstart) |
 | [KMMBridgeCocoaPodsQuickStart](https://github.com/touchlab/KMMBridgeCocoaPodsQuickStart) | [CocoaPods Quick Start](https://touchlab.co/kmmbridge/cocoapodsquickstart) |
+
 For each repository:
 
 1. In `gradle/libs.versions.toml`, change `kmmBridge` to the new version.
