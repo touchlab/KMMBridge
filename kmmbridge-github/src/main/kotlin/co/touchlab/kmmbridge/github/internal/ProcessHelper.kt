@@ -4,7 +4,7 @@ import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
 import org.gradle.api.GradleException
-import org.gradle.api.Project
+import org.gradle.api.logging.Logger
 
 internal fun procRun(vararg params: String, dir: File?, processLines: (String, Int) -> Unit) {
     val processBuilder =
@@ -35,13 +35,13 @@ internal fun procRun(vararg params: String, dir: File?, processLines: (String, I
     }
 }
 
-internal fun Project.procRunFailLog(vararg params: String, dir: File? = null): List<String> {
+internal fun Logger.procRunFailLog(vararg params: String, dir: File? = null): List<String> {
     val output = mutableListOf<String>()
     try {
-        logger.info("Project.procRunFailLog: ${params.joinToString(" ")}")
+        this.info("procRunFailLog: ${params.joinToString(" ")}")
         procRun(*params, dir = dir) { line, _ -> output.add(line) }
     } catch (e: Exception) {
-        output.forEach { logger.error("error: $it") }
+        output.forEach { this.error("error: $it") }
         throw e
     }
     return output
