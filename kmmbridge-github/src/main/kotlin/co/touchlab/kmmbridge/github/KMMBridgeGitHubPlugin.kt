@@ -22,13 +22,13 @@ class KMMBridgeGitHubPlugin : BaseKMMBridgePlugin() {
                 description =
                     "Helper task to setup GitHub deploy keys. Creates an ssh public/private key pair and adds them to the target and source repos."
                 outputs.upToDateWhen { false } // This should always run
+                // Resolved at configuration time: the task action must not reference Project (configuration cache)
+                val githubDeployKeyPrefix = project.findStringProperty("githubDeployKeyPrefix") ?: "KMMBridge"
 
                 @Suppress("ObjectLiteralToLambda")
                 doLast(
                     object : Action<Task> {
                         override fun execute(t: Task) {
-                            val githubDeployKeyPrefix = project.findStringProperty("githubDeployKeyPrefix") ?: "KMMBridge"
-
                             val keyname = "$githubDeployKeyPrefix Key"
 
                             val tempDir = Files.createTempDirectory("kmmbridge")
@@ -38,7 +38,7 @@ class KMMBridgeGitHubPlugin : BaseKMMBridgePlugin() {
                             val deployKeyPublicFilePath = File(tempDir.toFile(), "$deployKeyName.pub")
 
                             try {
-                                project.procRunFailLog(
+                                t.logger.procRunFailLog(
                                     "ssh-keygen",
                                     "-t",
                                     "ed25519",
@@ -50,7 +50,7 @@ class KMMBridgeGitHubPlugin : BaseKMMBridgePlugin() {
                                     "",
                                 )
 
-                                project.procRunFailLog(
+                                t.logger.procRunFailLog(
                                     "gh",
                                     "repo",
                                     "deploy-key",
@@ -63,7 +63,7 @@ class KMMBridgeGitHubPlugin : BaseKMMBridgePlugin() {
                                     keyname,
                                 )
 
-                                project.procRunFailLog(
+                                t.logger.procRunFailLog(
                                     "gh",
                                     "secret",
                                     "set",
