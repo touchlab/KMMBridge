@@ -63,16 +63,25 @@ class KMMBridgeGitHubPlugin : BaseKMMBridgePlugin() {
                                     keyname,
                                 )
 
-                                t.logger.procRunFailLog(
-                                    "gh",
-                                    "secret",
-                                    "set",
-                                    "${githubDeployKeyPrefix}_SSH_KEY",
-                                    "--body",
-                                    deployKeyPrivateFilePath.readText(),
-                                    "-R",
-                                    githubDeploySourceRepo,
-                                )
+                                try {
+                                    t.logger.procRunFailLog(
+                                        "gh",
+                                        "secret",
+                                        "set",
+                                        "${githubDeployKeyPrefix}_SSH_KEY",
+                                        "-R",
+                                        githubDeploySourceRepo,
+                                        stdin = deployKeyPrivateFilePath,
+                                    )
+                                } catch (e: Exception) {
+                                    t.logger.error(
+                                        "Deploy key was added to $githubDeployTargetRepo, but saving its " +
+                                            "private key as a secret in $githubDeploySourceRepo failed. Remove " +
+                                            "that deploy key from $githubDeployTargetRepo before " +
+                                            "running setupDeployKeys again.",
+                                    )
+                                    throw e
+                                }
                             } finally {
                                 deployKeyPrivateFilePath.delete()
                                 deployKeyPublicFilePath.delete()

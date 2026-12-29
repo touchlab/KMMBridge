@@ -6,10 +6,13 @@ import java.io.InputStreamReader
 import org.gradle.api.GradleException
 import org.gradle.api.logging.Logger
 
-internal fun procRun(vararg params: String, dir: File?, processLines: (String, Int) -> Unit) {
+internal fun procRun(vararg params: String, dir: File?, stdin: File? = null, processLines: (String, Int) -> Unit) {
     val processBuilder =
         ProcessBuilder(*params)
             .redirectErrorStream(true)
+    if (stdin != null) {
+        processBuilder.redirectInput(stdin)
+    }
     if (dir != null) {
         println("*** Running proc in ${dir.path}")
         processBuilder.directory(dir)
@@ -31,15 +34,15 @@ internal fun procRun(vararg params: String, dir: File?, processLines: (String, I
     bufferedReader.close()
     val returnValue = process.waitFor()
     if (returnValue != 0) {
-        throw GradleException("Process failed: ${params.joinToString(" ")}")
+        throw GradleException("Process failed with exit code $returnValue: ${params.joinToString(" ")}")
     }
 }
 
-internal fun Logger.procRunFailLog(vararg params: String, dir: File? = null): List<String> {
+internal fun Logger.procRunFailLog(vararg params: String, dir: File? = null, stdin: File? = null): List<String> {
     val output = mutableListOf<String>()
     try {
         this.info("procRunFailLog: ${params.joinToString(" ")}")
-        procRun(*params, dir = dir) { line, _ -> output.add(line) }
+        procRun(*params, dir = dir, stdin = stdin) { line, _ -> output.add(line) }
     } catch (e: Exception) {
         output.forEach { this.error("error: $it") }
         throw e
