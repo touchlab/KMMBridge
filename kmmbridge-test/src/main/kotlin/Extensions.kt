@@ -1,3 +1,5 @@
+@file:JvmName("KmmBridgeTestExtensions")
+
 import co.touchlab.kmmbridge.test.TestArtifactManager
 import co.touchlab.kmmbridge.test.kmmBridgeExtension
 import org.gradle.api.Project
