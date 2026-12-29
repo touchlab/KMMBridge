@@ -23,7 +23,7 @@ object ProcessHelper {
 
         val returnValue = process.waitFor()
 
-        while (!stdOut.isDone && !errOut.isDone) {
+        while (!stdOut.isDone || !errOut.isDone) {
             Thread.sleep(1000)
         }
 

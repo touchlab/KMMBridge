@@ -14,10 +14,14 @@ class IsolatedProjectsTest : BasePluginTest() {
 
     private val allsharedBuildFile get() = File(testProjectDir, "allshared/build.gradle.kts")
 
+    /**
+     * Runs Gradle with isolated projects enabled. Also runs the test project's `verifyIsolatedProjects` task, which
+     * fails the build unless the feature is actually active.
+     */
     private fun runIsolated(args: String): ExecutionResult {
         val result =
             ProcessHelper.runSh(
-                "./gradlew $args --stacktrace -Dorg.gradle.unsafe.isolated-projects=true",
+                "./gradlew verifyIsolatedProjects $args --stacktrace -Dorg.gradle.unsafe.isolated-projects=true",
                 workingDir = testProjectDir,
             )
         logExecResult(result)
@@ -104,5 +108,8 @@ class IsolatedProjectsTest : BasePluginTest() {
         assertEquals(0, result.status)
         assertTrue(result.output.contains(":allshared:setupDeployKeys SKIPPED"))
         assertTrue(result.output.contains(":allshared:kmmBridgePublish SKIPPED"))
+
+        // -m skips the isolation check. Do a separate check
+        assertEquals(0, runIsolated("").status)
     }
 }
