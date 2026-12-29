@@ -18,7 +18,7 @@ If `VERSION_NAME` contains `SNAPSHOT`, the Release job does not create a tag or 
 5. In GitHub, go to **Actions** > **release**.
 6. Click **Run workflow**.
 7. Select the `main` branch. Then click **Run workflow**.
-8. Wait for the two jobs to complete.
+8. Wait for the two jobs to complete. If only the Release job fails, use **Re-run failed jobs**, not **Re-run all jobs**. Deploy has already published the version, and Central rejects a second publish of the same version.
 
 The workflow uses the commit that is at the head of the branch when you start it. The tag points to this commit.
 
