@@ -63,6 +63,11 @@ dependencies {
     testImplementation("commons-io:commons-io:2.18.0")
 }
 
+tasks.test {
+    // These tests can't be cached: Gradle doesn't see changes to the published plugins or test-projects as inputs
+    doNotTrackState("Runs external Gradle builds against the plugins in Maven Local")
+}
+
 mavenPublishing {
     publishToMavenCentral()
     val releaseSigningEnabled =
